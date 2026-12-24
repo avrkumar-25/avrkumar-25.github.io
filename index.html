@@ -167,8 +167,18 @@ openAtTop();window.addEventListener('load',openAtTop);window.addEventListener('p
   document.querySelectorAll('[data-story]').forEach(btn=>btn.addEventListener('click',()=>{
     const id=btn.dataset.story;
     const title=(document.getElementById('title-'+id)||{}).textContent||id;
-    sendRow('Story opened','story/'+id,title);
+    const isPub=id.indexOf('pub-')===0;
+    sendRow(isPub?'Abstract opened':'Story opened',(isPub?'publication/':'story/')+id.replace(/^pub-/,''),title);
     if(gcOn&&window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'story/'+id,title:title,event:true});
+  }));
+  // Record which publication PDFs are opened (card "PDF" buttons and the link inside each abstract).
+  document.querySelectorAll('a[href^="publications/"]').forEach(a=>a.addEventListener('click',()=>{
+    const file=a.getAttribute('href');
+    const holder=a.closest('.pub-card,dialog');
+    const heading=holder&&holder.querySelector('h4,h2');
+    const title=(heading&&heading.textContent.trim())||file.split('/').pop();
+    sendRow('PDF opened',file,title);
+    if(gcOn&&window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:file,title:title,event:true});
   }));
 })();
 </script>
